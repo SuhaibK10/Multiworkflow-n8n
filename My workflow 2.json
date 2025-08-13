@@ -1,0 +1,336 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "*/5 * * * *"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI",
+          "mode": "list",
+          "cachedResultName": "T-Shirt Sign Up (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 432991649,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI/edit#gid=432991649"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        208
+      ],
+      "id": "1f98985a-9129-4207-b92e-94d78fb125dc",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "T6wimBZBkPoutheH",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        32,
+        208
+      ],
+      "id": "885831d1-3422-47d9-9282-de4a2aa19913",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        256,
+        256
+      ],
+      "id": "e41fd870-0c6c-4522-8897-c8c684a2e96f"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d8bd3bdb-06d9-4de4-8557-cd7468de62f2",
+              "leftValue": "={{ $json[\"feedback\"].toString() }}\n",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        64
+      ],
+      "id": "e577d18f-4acb-465b-a5bb-441c0159b31d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const rating = parseInt(item.json.feedback);\n\n  let label = \"\";\n  if (rating <= 2) label = \"Too Poor\";\n  else if (rating === 3) label = \"Moderate\";\n  else if (rating === 4) label = \"Good\";\n  else if (rating === 5) label = \"Excellent\";\n  else label = \"Invalid\";\n\n  return {\n    json: {\n      ...item.json,\n      label,\n    },\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        64
+      ],
+      "id": "ffa56dfe-d8c4-4dd0-bb99-61c66673a096",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI",
+          "mode": "list",
+          "cachedResultName": "T-Shirt Sign Up (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 432991649,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI/edit#gid=432991649"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{$json[\"row_number\"]}}",
+            "label": "={{$json[\"label\"]}}",
+            "Timestamp": "={{ $json.Timestamp }}",
+            "Name": "={{ $json.Name }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "feedback",
+              "displayName": "feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "label",
+              "displayName": "label",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        704,
+        64
+      ],
+      "id": "d9d37df4-8842-40a6-88d9-5da5a9508ee6",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XgTm2r1g0ZDbPqUt",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI",
+          "mode": "list",
+          "cachedResultName": "T-Shirt Sign Up (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 432991649,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IfXn2nVyLbOljs6-qsFT7e2QdOuxyWttqol9bWEexsI/edit#gid=432991649"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -192,
+        208
+      ],
+      "id": "03b4f02d-bdaf-4dbd-beac-bd6258b6bf9f",
+      "name": "Get row(s) in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XgTm2r1g0ZDbPqUt",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "be8fca44-e4fa-4e4b-8167-4e6a9002c0ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8711d98b1dc0cb4e3dbbba0bdb38ecab6f0e02396a614e2c6819c62eac5c5f8a"
+  },
+  "id": "HrR3GqZIWDMlgWPs",
+  "tags": []
+}
